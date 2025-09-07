@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Generador de Laberinto (100% JS)</title>
+  <style>
+    body {
+      margin: 0;
+      background: #111;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: white;
+      font-family: sans-serif;
+    }
+    canvas {
+      margin-top: 20px;
+      border: 2px solid white;
+    }
+    #info {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Generador de Laberinto con Backtracking</h1>
+  <canvas class="maze"></canvas>
+  <div id="info">Estado: <span id="status">Generando...</span></div>
+
+  <script>
+    const canvas = document.querySelector(".maze");
+    const ctx = canvas.getContext("2d");
+    const statusText = document.getElementById("status");
+
+    let current;
+
+    class Maze {
+      constructor(size, rows, cols) {
+        this.size = size;
+        this.rows = rows;
+        this.cols = cols;
+        this.grid = [];
+        this.stack = [];
+      }
+
+      setup() {
+        for (let r = 0; r < this.rows; r++) {
+          let row = [];
+          for (let c = 0; c < this.cols; c++) {
+            let cell = new Cell(r, c, this.grid, this.size);
+            row.push(cell);
+          }
+          this.grid.push(row);
+        }
+        current = this.grid[0][0];
+        this.grid[this.rows - 1][this.cols - 1].goal = true;
+      }
+
+      draw() {
+        canvas.width = this.size;
+        canvas.height = this.size;
+        canvas.style.background = "#000";
+        current.visited = true;
+
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            this.grid[r][c].show(this.size, this.rows, this.cols);
+          }
+        }
+
+        let next = current.checkNeighbours();
+        if (next) {
+          next.visited = true;
+          this.stack.push(current);
+          current.highlight(this.cols);
+          current.removeWalls(current, next);
+          current = next;
+        } else if (this.stack.length > 0) {
+          current = this.stack.pop();
+          current.highlight(this.cols);
+        }
+
+        if (this.stack.length === 0) {
+          statusText.textContent = "Completado 🎉";
+          return;
+        }
+
+        requestAnimationFrame(() => this.draw());
+      }
+    }
+
+    class Cell {
+      constructor(row, col, grid, size) {
+        this.row = row;
+        this.col = col;
+        this.grid = grid;
+        this.size = size;
+        this.visited = false;
+        this.goal = false;
+        this.walls = {
+          top: true,
+          right: true,
+          bottom: true,
+          left: true,
+        };
+      }
+
+      checkNeighbours() {
+        const { row, col, grid } = this;
+        let neighbors = [];
+
+        let top = row > 0 ? grid[row - 1][col] : undefined;
+        let right = col < grid[0].length - 1 ? grid[row][col + 1] : undefined;
+        let bottom = row < grid.length - 1 ? grid[row + 1][col] : undefined;
+        let left = col > 0 ? grid[row][col - 1] : undefined;
+
+        if (top && !top.visited) neighbors.push(top);
+        if (right && !right.visited) neighbors.push(right);
+        if (bottom && !bottom.visited) neighbors.push(bottom);
+        if (left && !left.visited) neighbors.push(left);
+
+        if (neighbors.length > 0) {
+          return neighbors[Math.floor(Math.random() * neighbors.length)];
+        }
+        return undefined;
+      }
+
+      highlight(cols) {
+        let x = (this.col * this.size) / cols + 1;
+        let y = (this.row * this.size) / cols + 1;
+        ctx.fillStyle = "purple";
+        ctx.fillRect(
+          x,
+          y,
+          this.size / cols - 3,
+          this.size / cols - 3
+        );
+      }
+
+      removeWalls(a, b) {
+        let dx = a.col - b.col;
+        let dy = a.row - b.row;
+
+        if (dx === 1) {
+          a.walls.left = false;
+          b.walls.right = false;
+        } else if (dx === -1) {
+          a.walls.right = false;
+          b.walls.left = false;
+        }
+
+        if (dy === 1) {
+          a.walls.top = false;
+          b.walls.bottom = false;
+        } else if (dy === -1) {
+          a.walls.bottom = false;
+          b.walls.top = false;
+        }
+      }
+
+      show(size, rows, cols) {
+        let x = (this.col * size) / cols;
+        let y = (this.row * size) / rows;
+        let w = size / cols;
+        let h = size / rows;
+
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 2;
+
+        if (this.walls.top) drawLine(x, y, x + w, y);
+        if (this.walls.right) drawLine(x + w, y, x + w, y + h);
+        if (this.walls.bottom) drawLine(x, y + h, x + w, y + h);
+        if (this.walls.left) drawLine(x, y, x, y + h);
+
+        if (this.visited) {
+          ctx.fillStyle = "black";
+          ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+        }
+
+        if (this.goal) {
+          ctx.fillStyle = "limegreen";
+          ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+        }
+      }
+    }
+
+    function drawLine(x1, y1, x2, y2) {
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+
+    // Cargar el laberinto
+    const maze = new Maze(600, 30, 30); // Tamaño y dificultad aquí
+    maze.setup();
+    maze.draw();
+  </script>
+</body>
+</html>
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Maze Practice</title>
+  <style>
+    canvas { background: #222; display: block; margin: auto; }
+  </style>
+</head>
+<body>
+<canvas id="maze" width="400" height="400"></canvas>
+<script>
+const canvas = document.getElementById('maze');
+const ctx = canvas.getContext('2d');
+
+const rows = 10;
+const cols = 10;
+const size = 40;
+const grid = [];
+let stack = [];
+
+class Cell {
+  constructor(row, col) {
+    this.row = row;
+    this.col = col;
+    this.visited = false;
+    this.walls = { top: true, right: true, bottom: true, left: true };
+  }
+
+  draw() {
+    let x = this.col * size;
+    let y = this.row * size;
+
+    ctx.strokeStyle = "white";
+    ctx.beginPath();
+    if (this.walls.top)    ctx.moveTo(x, y), ctx.lineTo(x + size, y);
+    if (this.walls.right)  ctx.moveTo(x + size, y), ctx.lineTo(x + size, y + size);
+    if (this.walls.bottom) ctx.moveTo(x + size, y + size), ctx.lineTo(x, y + size);
+    if (this.walls.left)   ctx.moveTo(x, y + size), ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.closePath();
+
+    if (this.visited) {
+      ctx.fillStyle = "#444";
+      ctx.fillRect(x, y, size, size);
+    }
+  }
+
+  checkNeighbors() {
+    const neighbors = [];
+
+    let top    = this.row > 0              ? grid[this.row - 1][this.col] : undefined;
+    let right  = this.col < cols - 1       ? grid[this.row][this.col + 1] : undefined;
+    let bottom = this.row < rows - 1       ? grid[this.row + 1][this.col] : undefined;
+    let left   = this.col > 0              ? grid[this.row][this.col - 1] : undefined;
+
+    [top, right, bottom, left].forEach(n => {
+      if (n && !n.visited) neighbors.push(n);
+    });
+
+    if (neighbors.length > 0) {
+      let r = Math.floor(Math.random() * neighbors.length);
+      return neighbors[r];
+    } else {
+      return undefined;
+    }
+  }
+}
+
+function removeWalls(a, b) {
+  let dx = a.col - b.col;
+  let dy = a.row - b.row;
+  if (dx === 1) { a.walls.left = false;  b.walls.right = false; }
+  if (dx === -1){ a.walls.right = false; b.walls.left = false; }
+  if (dy === 1) { a.walls.top = false;   b.walls.bottom = false; }
+  if (dy === -1){ a.walls.bottom = false;b.walls.top = false; }
+}
+
+for (let row = 0; row < rows; row++) {
+  let rowArr = [];
+  for (let col = 0; col < cols; col++) {
+    rowArr.push(new Cell(row, col));
+  }
+  grid.push(rowArr);
+}
+
+let current = grid[0][0];
+current.visited = true;
+stack.push(current);
+
+function drawMaze() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      grid[r][c].draw();
+    }
+  }
+
+  let next = current.checkNeighbors();
+  if (next) {
+    next.visited = true;
+    stack.push(current);
+    removeWalls(current, next);
+    current = next;
+  } else if (stack.length > 0) {
+    current = stack.pop();
+  }
+
+  if (stack.length > 0) {
+    requestAnimationFrame(drawMaze);
+  } else {
+    console.log("Maze completo!");
+  }
+}
+
+drawMaze();
+</script>
+</body>
+</html>

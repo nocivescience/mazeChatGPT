@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <canvas id="maze" width="400" height="400""></canvas>
+    <script>
+        const canvas = document.getElementById("maze");
+        const ctx = canvas.getContext("2d");
+        const size = 40;
+        const rows = 10;
+        const cols = 10;
+        const grid= [];
+        const stack= [];
+
+        class Cell{
+            constructor(row, col) {
+                this.row = row;
+                this.col = col;
+                this.visited = false;
+                this.walls = { top: true, right: true, bottom: true, left: true };
+            };
+            draw() {
+                let x = this.col * size;
+                let y = this.row * size;
+
+                ctx.strokeStyle = "white";
+                ctx.beginPath();
+                if (this.walls.top)    ctx.moveTo(x, y), ctx.lineTo(x + size, y);
+            }
+        }
+        function drawMaze(){
+            
+        }
+    </script>
+</body>
+</html>

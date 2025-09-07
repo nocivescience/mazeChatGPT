@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Generador de Laberintos</h1>
+    canvas class="maze"></canvas>
+    <div id="info">Estado: <span id status>Generando</span></div>
+    <script>
+        const canvas = document.querySelector(".maze");
+        const ctx = canvas.getContext("2d");
+        const statusText = document.getElementById("status");
+
+        let current;
+
+        class Maze {
+            constructor(size, row, col) {
+                this.row = row;
+                this.col = col;
+                this.grid = [];
+                this.stack = [];
+                this.size = size;
+                this.walls = { top: true, right: true, bottom: true, left: true };
+                this.visited = false;
+            };
+            setup(){
+                for (let r = 0; r < this.row; r++) {
+                    let row = [];
+                    for (let c = 0; c < this.col; c++) {
+                        let cell = new Cell(r, c, this.grid, this.size);
+                        row.push(cell);
+                    }
+                    this.grid.push(row);
+                }
+                current = this.grid[0][0];
+                this.grid[this.row - 1][this.col - 1].goal = true;
+            
+            }
+            draw() {
+                canvas.width = this.size
+                canvas.height = this.size;
+                canvas.style.background = "#111";
+                current.visited = true;
+                for (let r =0; r<this.row; r++){
+                    for (let c = 0; c < this.col; c++) {
+                        this.grid[r][c].show(this.size, this.row, this.col);
+                    }
+                };
+                let next = current.checkNeighbors(); 
+            }
+        }
+        class cell{
+            constructor (row, col, grid, size) {
+                this.row = row;
+                this.col = col;
+                this.grid = grid;
+                this.size = size;
+                this.visited= false;
+                this.goal= falseM;
+                this.walls={
+                    top: true,
+                    right: true,
+                    bottom: true,
+                    left: true
+                }
+            }
+            checkNeighbors() {
+                const {row, col, grid} = this;
+                const neighbors = [];
+                let top = row>0? grid[row-1][col] : undefined;
+                let right = col<grid[0].length-1? grid[row][col+1] : undefined;
+                let bottom = row<grid.length-1? grid[row+1][col] : undefined;
+                let left = col>0? grid[row][col-1] : undefined;
+                if(top && top.visited){
+                    neighbors.push(top);
+                }
+                if(right && right.visited){
+                    neighbors.push(right);
+                }
+                if(bottom && bottom.visited){
+                    neighbors.push(bottom);
+                }
+                if(left && left.visited){
+                    neighbors.push(left);
+                }
+                return undefined;
+            };
+            drawLine(x1, y1, x2, y2) {
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.strokeStyle = "white";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.closePath();
+            }
+            show(size, rows, cols) {
+                let x = this.col * (size / cols);
+                let y = this.row * (size / rows);
+                let w = size/ cols;
+                let h = size / rows;
+                ctx.strokeStyle = "white";
+                ctx.lineWidth = 2;
+                if (this.walls.top) {
+                    drawLine(x, y, x+w, y);
+                }
+                if(this.walls.right){
+                    drawLine(x+w, y, x+w, y+h);
+                };
+                if(this.walls.bottom){
+                    drawLine(x, y+h, x+w, y+h);
+                };
+                if(this.walls.left){
+                    drawLine(x, y, x, y+h);
+                };
+                if(this.visited) {
+                    ctx.fillStyle = "black";
+                    ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+                };
+                if(this.goal){
+                    ctx.fillStyle = "limegreen";
+                    ctx.fillRect(x + 1, y + 1, w - 2, h - 2);
+                }      
+            }
+        }
+        const maze = new Maze(600, 20, 20);
+        maze.setup();
+        maze.draw();
+    </script>
+</body>
+</html>

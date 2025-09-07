@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        color: white;
+        font-family: sans-serif;
+    }
+    canvas {
+        margin-top: 20px;
+        border: 2px solid white;
+    }
+    #info {
+        margin-top: 10px;
+    }
+</style>
+<body>
+    <h1>Generador de Laberintos</h1>
+    <canvas class="maze"></canvas>
+    <div id="info">Estado: <span id=""status>Generando</span></div>
+    <script>
+        const canvas = document.querySelector(".maze");
+        const ctx = canvas.getContext("2d");
+        const statusText = document.getElementById("status");
+
+        let current;
+        let walls = {
+            top: true,
+            right: true,
+            bottom: true,
+            left: true
+        }
+
+        function removeWalls(a, b) {
+            if (a.x < b.x) {
+                a.walls
+            }
+        }
+        function drawLine(x1, y1, x2, y2) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.strokeStyle = "white";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.closePath();
+        }
+        function drawCircle(x, y, radius) {
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.strokeStyle = "white";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.closePath();
+        }
+        function show(){
+            drawLine(0, 0, canvas.width, 0);
+            drawLine(0, 0, 0, canvas.height);
+            drawLine(canvas.width, 0, canvas.width, canvas.height);
+            drawLine(0, canvas.height, canvas.width, canvas.height);
+            drawCircle(canvas.width / 2, canvas.height / 2, 20);
+            
+        }
+        function draw(mob){
+            canvas.width = 600;
+            canvas.height = 600;
+            ctx.fillStyle = "#000";
+            current.visited = true;
+        };
+
+        show();
+    </script>
+</body>
+</html>
